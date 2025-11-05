@@ -21,7 +21,12 @@ export const registerUser = async (req: Request, res:Response) => {
         const hash = await bcrypt.hash(password, 10)
 
         // New User
-        const user = await User.create({email, password: hash, roles: [Role.USER]})
+        const user = await User.create({
+            email, 
+            password: hash, 
+            roles: [Role.USER]
+        })
+        
         res.status(201).json({
             message: "User registered successfully", 
             data: {email: user.email, roles: user.roles}
@@ -45,23 +50,22 @@ export const login = async (req: Request, res:Response) => {
             return res.status(401).json({message: "Invalid credentials"})
         }
 
-        const isMatch = await bcrypt.compare(password, existingUser.password)
-        
+        const valid = await bcrypt.compare(password, existingUser.password)
+
+        if (!valid) {
+        return res.status(401).json({ message: "Invalid credentials" })
+        }
+
         const accessToken = signAccessToken(existingUser)
 
-        if (isMatch) {
-            return res.status(200).json({
-                message: "Login successful",
-                data: {
-                    email: existingUser.email, 
-                    roles: existingUser.roles, 
-                    accessToken
-                }
-            })
-            
-        } else {
-            return res.status(401).json({message: "Invalid credentials"})
-        }
+        res.status(200).json({
+            message: "Login successful",
+            data: {
+                email: existingUser.email,
+                roles: existingUser.roles,
+                accessToken
+            }
+        })
 
     } catch (err) {
         console.error(err)
@@ -84,7 +88,12 @@ export const registerAdmin = async (req: Request, res:Response) => {
 
         const hash = await bcrypt.hash(password, 10)
 
-        const user = await User.create({email, password: hash, roles: [Role.ADMIN]})
+        const user = await User.create({
+            email, 
+            password: hash, 
+            roles: [Role.ADMIN]
+        })
+
         res.status(201).json({
             message: "Admin registered successfully", 
             data: {email: user.email, roles: user.roles}

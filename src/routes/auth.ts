@@ -18,6 +18,7 @@ router.post("/admin/register",authenticate, requireRole(Role.ADMIN), registerAdm
 // me - Admin or User both
 router.get("/me", authenticate, getMyProfile)
 
+// router.get("/test", authenticate, () => {})
 
 export default router
 

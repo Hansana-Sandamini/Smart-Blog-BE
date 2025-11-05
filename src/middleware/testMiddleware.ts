@@ -7,4 +7,5 @@ export const testMiddleware = (
 ) => {
     console.log("I'm middleware")
     next()
+    // res
 }
