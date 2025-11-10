@@ -9,7 +9,7 @@ export const requireRole  = (role: Role) => {
             return res.status(401).json({message: "Unauthorized"})
         }
 
-        if (req.user.roles?.includes(role)) {
+        if (!req.user.roles?.includes(role)) {
             return res.status(403).json({message: `Require ${role} role`})
         }
         

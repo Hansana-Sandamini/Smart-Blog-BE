@@ -4,6 +4,7 @@ import { testMiddleware } from "./middleware/testMiddleware"
 import dotenv from "dotenv"
 import mongoose from "mongoose"
 import authRouter from "./routes/auth"
+import postRouter from "./routes/post"
 import { authenticate } from "./middleware/auth"
 import { requireRole } from "./middleware/role"
 import { Role } from "./models/user.model"
@@ -23,13 +24,13 @@ app.use(express.json())
 // Third party middleware (Global)
 app.use(
     cors({ 
-        origin: ["http://localhost:5173"],
-        methods: ["GET", "POST", "PUT", "DELETE"]  // optional
+        origin: ["http://localhost:5174"],
+        methods: ["GET", "POST", "PUT", "DELETE"]
     })
 )
 
 app.use("/api/v1/auth", authRouter)
-
+app.use("/api/v1/post", postRouter)
 
 
 // global middleware
