@@ -11,7 +11,7 @@ const router = Router()
 router.post(
     "/create", 
     authenticate, 
-    requireRole(Role.AUTHOR), 
+    requireRole([Role.AUTHOR, Role.ADMIN]), 
     upload.single("image"),  // from data key name
     createPost
 )
@@ -20,7 +20,7 @@ router.post(
 router.get("/", getAllPost)
 
 // get my post - authenticated users
-router.get("/me", authenticate, requireRole(Role.AUTHOR), getMyPost)
+router.get("/me", authenticate, requireRole([Role.AUTHOR, Role.ADMIN]), getMyPost)
 
 export default router
 

@@ -1,8 +1,13 @@
 import { Request, Response } from "express"
 import { IUSER, Role, User } from "../models/user.model"
 import bcrypt from "bcryptjs"
-import { signAccessToken } from "../utils/tokens"
+import { signAccessToken, signRefreshToken } from "../utils/tokens"
 import { AuthRequest } from "../middleware/auth"
+import jwt from "jsonwebtoken"
+import dotenv from "dotenv"
+dotenv.config()
+
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET as string
 
 export const registerUser = async (req: Request, res:Response) => {
     try {
@@ -57,13 +62,15 @@ export const login = async (req: Request, res:Response) => {
         }
 
         const accessToken = signAccessToken(existingUser)
+        const refreshToken = signRefreshToken(existingUser)
 
         res.status(200).json({
             message: "Login successful",
             data: {
                 email: existingUser.email,
                 roles: existingUser.roles,
-                accessToken
+                accessToken,
+                refreshToken
             }
         })
 
@@ -126,3 +133,24 @@ export const getMyProfile = async (req: AuthRequest, res:Response) => {
     })
 }
 
+export const refreshToken = async (req: Request, res: Response) => {
+  try {
+    const { token } = req.body
+    if (!token) {
+      return res.status(400).json({ message: "Token required" })
+    }
+
+    const payload: any = jwt.verify(token, JWT_REFRESH_SECRET)
+    const user = await User.findById(payload.sub)
+    if (!user) {
+      return res.status(403).json({ message: "Invalid refresh token" })
+    }
+    const accessToken = signAccessToken(user)
+
+    res.status(200).json({
+      accessToken
+    })
+  } catch (err) {
+    res.status(403).json({ message: "Invalid or expire token" })
+  }
+}
