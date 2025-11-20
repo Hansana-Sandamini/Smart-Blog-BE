@@ -25,7 +25,7 @@ app.use(express.json())
 // Third party middleware (Global)
 app.use(
     cors({ 
-        origin: ["http://localhost:5173"],
+        origin: ["http://localhost:5173", "https://smart-blog-fe.vercel.app"],
         methods: ["GET", "POST", "PUT", "DELETE"]
     })
 )
