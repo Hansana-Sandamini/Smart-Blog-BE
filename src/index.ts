@@ -34,6 +34,10 @@ app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/post", postRouter)
 app.use("/api/v1/ai", aiRouter)
 
+// testing
+app.get("/", (req, res) => {
+    res.send("Be Running...")
+})
 
 // global middleware
 // app.use((req, res, next) => {
