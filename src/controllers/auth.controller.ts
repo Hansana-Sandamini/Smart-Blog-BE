@@ -9,41 +9,72 @@ dotenv.config()
 
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET as string
 
-export const registerUser = async (req: Request, res:Response) => {
+export const registerUser = async (req: Request, res: Response) => {
     try {
-        const {email, password} = req.body 
+        const { firstname, lastname, email, password } = req.body;
 
-        // left email from model, right email from data variable
-        // User.findOne({email: email})
-
-        // when model and data variable is equal
-        const existingUser = await User.findOne({ email })
+        const existingUser = await User.findOne({ email });
 
         if (existingUser) {
-            return res.status(400).json({message: "Email already exists"})
+            return res.status(400).json({ message: "Email already exists" });
         }
 
-        const hash = await bcrypt.hash(password, 10)
+        const hash = await bcrypt.hash(password, 10);
 
-        // New User
         const user = await User.create({
-            email, 
-            password: hash, 
-            roles: [Role.USER]
-        })
-        
-        res.status(201).json({
-            message: "User registered successfully", 
-            data: {email: user.email, roles: user.roles}
-        })
+            firstname,
+            lastname,
+            email,
+            password: hash,
+            roles: [Role.USER],
+        });
 
-    } catch (err) { 
-        console.error(err)
-        res.status(500).json({
-            message: "Internal server error"
-        })
+        res.status(201).json({
+            message: "User registered successfully",
+            data: { email: user.email, roles: user.roles },
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: "Internal server error" });
     }
 }
+
+// export const registerUser = async (req: Request, res:Response) => {
+//     try {
+//         const {email, password} = req.body 
+
+//         // left email from model, right email from data variable
+//         // User.findOne({email: email})
+
+//         // when model and data variable is equal
+//         const existingUser = await User.findOne({ email })
+
+//         if (existingUser) {
+//             return res.status(400).json({message: "Email already exists"})
+//         }
+
+//         const hash = await bcrypt.hash(password, 10)
+
+//         // New User
+//         const user = await User.create({
+//             email, 
+//             password: hash, 
+//             roles: [Role.USER]
+//         })
+        
+//         res.status(201).json({
+//             message: "User registered successfully", 
+//             data: {email: user.email, roles: user.roles}
+//         })
+
+//     } catch (err) { 
+//         console.error(err)
+//         res.status(500).json({
+//             message: "Internal server error"
+//         })
+//     }
+// }
 
 export const login = async (req: Request, res:Response) => {
     try {
